@@ -1,0 +1,10 @@
+{
+  "name": "jobflow-assistant",
+  "version": "0.4.2",
+  "private": true,
+  "description": "Browser-based job-search workflow assistant",
+  "scripts": {
+    "test": "node --check jobflow.user.js && node --test tests/*.test.cjs"
+  },
+  "engines": {"node": ">=18"}
+}

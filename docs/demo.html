@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>JobFlow · 产品交互演示</title>
+<style>
+:root{color-scheme:light;--ink:#17332f;--mute:#657a76;--line:#dce7e2;--accent:#087f78;--bg:#f3f7f4}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 system-ui,-apple-system,"Microsoft YaHei",sans-serif}
+header{background:#102e2a;color:white;padding:38px max(5vw,24px) 32px}header .brand{font-weight:750;font-size:20px;letter-spacing:-.4px}header h1{font-size:clamp(28px,4vw,46px);margin:16px 0 3px;letter-spacing:-1px}header p{color:#c4dcd5;margin:0}main{max-width:1150px;margin:25px auto;padding:0 20px 36px}.notice{background:#fff7e3;border:1px solid #e9d8aa;color:#76551d; padding:11px 15px;border-radius:8px;margin-bottom:22px}
+.layout{display:grid;grid-template-columns:300px 1fr;gap:18px}.panel{background:white;border:1px solid var(--line);border-radius:12px;padding:20px}h2{font-size:18px;margin:0 0 14px}label{display:block;font-weight:600;font-size:13px;margin:12px 0 5px}input[type=text],input[type=number]{width:100%;padding:11px;border:1px solid #c4d3ce;border-radius:6px;font:inherit;color:var(--ink)}small{color:var(--mute)}button{font:600 14px system-ui;border:1px solid #bcd0c8;border-radius:7px;background:white;color:var(--ink);padding:11px 14px;cursor:pointer}button.primary{background:var(--accent);border-color:var(--accent);color:white}button:disabled{opacity:.45;cursor:not-allowed}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:18px}.metric{background:#f5faf7;border:1px solid var(--line);border-radius:8px;padding:12px}.metric b{display:block;font-size:26px;line-height:1.3}.metric span{font-size:12px;color:var(--mute)}.job{border-bottom:1px solid var(--line);display:grid;grid-template-columns:24px 1fr;align-items:start;padding:15px 0;margin:0;gap:7px}.job strong{font-size:15px}.job small{display:block;font-weight:400}.job input{accent-color:var(--accent);margin-top:5px}.log{background:#17332f;border-radius:8px;color:#dbf2e8;padding:13px;min-height:77px;max-height:190px;overflow:auto;white-space:pre-wrap;font:12px/1.7 ui-monospace,monospace}s{color:var(--mute)}#result{color:var(--mute);font-size:13px;margin:10px 0 15px}footer{margin-top:20px;color:var(--mute);font-size:12px}a{color:var(--accent)}@media(max-width:760px){.layout{grid-template-columns:1fr}.metrics{gap:6px}.metric{padding:8px}.metric b{font-size:23px}}
+</style>
+</head>
+<body>
+<header><div class="brand">JobFlow / 产品演示</div><h1>筛选、确认、追踪</h1><p>由你掌握每一次沟通决定。</p></header>
+<main>
+<div class="notice"><strong>离线模拟：</strong>所有公司与岗位均为虚构数据。此页面不访问招聘网站、不发消息，不代表实站版本已完成回归测试。</div>
+<div class="layout">
+<aside class="panel">
+<h2>筛选条件</h2>
+<label for="inc">标题包含</label><input id="inc" type="text" value="(AI|Agent|智能体)+产品经理"><small>+ 同时包含，| 任一包含，括号分组</small>
+<label for="exc">排除词</label><input id="exc" type="text" value="外包,派遣">
+<label for="company">排除公司</label><input id="company" type="text" placeholder="例如：示例信息">
+<label for="target">本轮成功目标 (1–30)</label><input id="target" type="number" min="1" max="30" value="5">
+<div class="actions"><button class="primary" id="scan">筛选当前页</button><button id="reset">重置演示</button></div>
+</aside>
+<section class="panel"><h2>候选队列</h2>
+<div class="metrics"><div class="metric"><b id="candidate">0</b><span>待确认候选</span></div><div class="metric"><b id="success">0</b><span>模拟成功</span></div><div class="metric"><b id="dupe">0</b><span>重复排除</span></div></div>
+<div id="jobs"></div><p id="result" role="status">请先筛选候选。</p>
+<div class="actions"><button id="confirm" class="primary" disabled>确认所选并模拟执行</button><button id="load" disabled>模拟加载更多岗位</button><button id="stop" disabled>结束本轮</button></div>
+<h2 style="margin-top:24px">执行日志</h2><div class="log" id="log" aria-live="polite">等待开始。</div>
+</section></div>
+<footer>此演示为独立产品流程示意，非真实网页截图。<a href="../README.md">返回项目说明</a></footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const batches=[
+[{id:1,t:'资深 AI 产品经理',c:'示例科技 A',d:'企业智能体 · 上海'},{id:2,t:'AI 智能体产品经理',c:'示例科技 B',d:'知识管理 · 成都'},{id:3,t:'Agent 产品经理',c:'示例科技 C',d:'已沟通'},{id:4,t:'AI产品经理（外包）',c:'示例科技 D',d:'外包 · 上海'},{id:5,t:'数据产品经理',c:'示例科技 E',d:'数据分析 · 成都'},{id:6,t:'AI 产品经理（企业软件）',c:'示例科技 F',d:'企业工具 · 上海'}],
+[{id:7,t:'智能体平台产品经理',c:'示例科技 G',d:'Agent 平台 · 上海'},{id:8,t:'AI 产品经理（办公）',c:'示例科技 H',d:'办公助手 · 上海'},{id:1,t:'资深 AI 产品经理',c:'示例科技 A',d:'企业智能体 · 上海'},{id:9,t:'AI 产品经理',c:'示例科技 I',d:'派遣 · 成都'}]];
+let done,seen,loaded,queue,sent,duplicate,active;
+function compile(raw){const norm=s=>String(s||'').normalize('NFKC').replace(/\s+/g,'').toLowerCase();const tokens=String(raw||'').normalize('NFKC').split(/([()+|,\n])/).map(x=>x==='\n'||x===','?'|':x.trim()).filter(Boolean);if(!tokens.length)return null;let i=0;function atom(){const t=tokens[i++];if(t==='('){const f=or();if(tokens[i++]!==')')throw Error('缺少右括号');return f}if(!t||[')','+','|'].includes(t))throw Error('关键词表达式不完整');return v=>v.includes(norm(t))}function and(){let a=atom();while(tokens[i]==='+'){i++;const b=atom(),p=a;a=v=>p(v)&&b(v)}return a}function or(){let a=and();while(tokens[i]==='|'){i++;const b=and(),p=a;a=v=>p(v)||b(v)}return a}const f=or();if(i!==tokens.length)throw Error('规则格式有误');return v=>f(norm(v))}
+function log(s){$('log').textContent+='\n'+new Date().toLocaleTimeString()+'  '+s;$('log').scrollTop=$('log').scrollHeight}
+function refresh(){ $('jobs').replaceChildren();for(const j of queue){const row=document.createElement('label');row.className='job';const cb=document.createElement('input');cb.type='checkbox';cb.checked=j.checked;cb.onchange=()=>{j.checked=cb.checked;refreshControls()};const copy=document.createElement('div');const b=document.createElement('strong');b.textContent=j.t;const s=document.createElement('small');s.textContent=j.c+' · '+j.d;copy.append(b,s);row.append(cb,copy);$('jobs').append(row)}refreshControls() }
+function refreshControls(){ $('candidate').textContent=queue.filter(j=>j.checked).length;$('success').textContent=sent;$('dupe').textContent=duplicate;$('confirm').disabled=!queue.some(j=>j.checked)||sent>=limit();$('load').disabled=queue.length>0||loaded>=batches.length-1||sent>=limit()||!active;$('stop').disabled=!active}
+function limit(){return Math.max(1,Math.min(30,Math.floor(Number($('target').value)||1)))}
+function scan(){try{const inc=compile($('inc').value),exc=compile($('exc').value),co=compile($('company').value);if(!inc)throw Error('请先填写目标标题');queue=[];for(const j of batches[loaded]){if(done.has(j.id)||seen.has(j.id)){duplicate++;continue}seen.add(j.id);if(inc(j.t)&&!(exc&&exc(j.t+j.c+j.d))&&!(co&&co(j.c)))queue.push({...j,checked:true})}active=true;$('result').textContent=queue.length?'请核对并勾选本批候选。':'暂无新候选；可加载更多或结束。';log('发现 '+queue.length+' 个符合条件的候选');refresh()}catch(e){$('result').textContent=e.message}}
+$('scan').onclick=()=>{sent=0;duplicate=0;seen=new Set();loaded=0;scan()};
+$('confirm').onclick=()=>{const chosen=queue.filter(j=>j.checked);if(!chosen.length)return;if(!confirm('确认模拟处理 '+chosen.length+' 个已选岗位？（不会发送任何消息）'))return;for(const j of chosen){if(sent>=limit())break;done.add(j.id);sent++;log('模拟确认成功：'+j.t+'（'+sent+'/'+limit()+'）')}queue=[];if(sent>=limit()){active=false;$('result').textContent='达到模拟目标。'}else{$('result').textContent='当前批次已结束。可模拟加载更多候选或结束本轮。'}refresh()};
+$('load').onclick=()=>{loaded++;log('模拟正常加载新岗位');scan()};
+$('stop').onclick=()=>{active=false;queue=[];$('result').textContent='本轮已结束';log('用户结束本轮');refresh()};
+function reset(){done=new Set([3]);seen=new Set();loaded=0;queue=[];sent=0;duplicate=0;active=false;$('inc').value='(AI|Agent|智能体)+产品经理';$('exc').value='外包,派遣';$('company').value='';$('target').value='5';$('log').textContent='等待开始。';$('result').textContent='请先筛选候选。';refresh()}
+$('reset').onclick=reset;$('target').oninput=refreshControls;reset();
+</script>
+</body></html>
